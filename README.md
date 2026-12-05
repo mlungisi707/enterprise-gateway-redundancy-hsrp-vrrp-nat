@@ -144,7 +144,7 @@ interface GigabitEthernet0/0          interface GigabitEthernet0/0
 Internet-Sim had static return routes for the LAN: the main one through GW-R1 and a backup through GW-R2. The backup never activated, because GW-R1's uplink was still up. Replies went to GW-R1, which could no longer deliver them.
 
 <p align="center">
-  <img src="images/07-return-route-cause.png" alt="Internet-Sim static routes" width="95%">
+  <img src="images/07- return-route-cause.png" alt="Internet-Sim static routes" width="95%">
 </p>
 <p align="center"><em>Figure 07 · Internet-Sim has two static routes for <code>192.168.1.0/24</code>: the main one via <code>203.0.113.1</code> (GW-R1) and a backup via <code>203.0.113.5</code> with the higher number 10. All three interfaces are up.</em></p>
 
