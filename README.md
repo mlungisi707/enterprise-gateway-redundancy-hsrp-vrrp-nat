@@ -271,7 +271,7 @@ interface GigabitEthernet0/0           interface GigabitEthernet0/0
 <p align="center"><em>Figure 18 · GW-R1 is <code>Master</code> with priority 110 and preempt (<code>Y</code>). The duplicate address check prints nothing.</em></p>
 
 <p align="center">
-  <img src="images/19-vrrp-clean-gw-r2-backup.png" alt="GW-R2 VRRP backup after clean migration" width="95%">
+  <img src="images/19-vrrp-clean-gw-r2-master.png" alt="GW-R2 VRRP backup after clean migration" width="95%">
 </p>
 <p align="center"><em>Figure 19 · GW-R2 is <code>Backup</code> with priority 100 and sees <code>192.168.1.2</code> as Master. Its duplicate address check, run twice, also prints nothing.</em></p>
 
