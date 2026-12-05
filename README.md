@@ -1,10 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f2027,50:203a43,100:2c5364&height=230&section=header&text=HSRP%20%26%20VRRP&fontSize=46&fontColor=ffffff&fontAlignY=38&desc=Gateway%20Redundancy%20%C2%B7%20Interface%20Tracking%20%C2%B7%20NAT%20Overload%20%C2%B7%20Failover%20Tests&descSize=20&descAlignY=60" width="100%" alt="banner"/>
-
-<a href="https://github.com/mlungisi707/enterprise-gateway-redundancy-hsrp-vrrp-nat">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=24&duration=3200&pause=900&color=1F6FEB&center=true&vCenter=true&width=900&height=50&lines=HSRP+%26+VRRP+Gateway+Redundancy;Two+Gateways+%C2%B7+One+Virtual+IP;Failover+Tested+with+Real+PCs;Interface+Tracking+%2B+NAT+Overload;Every+Claim+Backed+by+a+Screenshot" alt="Rotating title banner"/>
-</a>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f2027,50:203a43,100:2c5364&height=230&section=header&text=HSRP%20and%20VRRP&fontSize=46&fontColor=ffffff&fontAlignY=38&desc=Gateway%20Redundancy%20%C2%B7%20Interface%20Tracking%20%C2%B7%20NAT%20Overload%20%C2%B7%20Failover%20Tests&descSize=20&descAlignY=60" width="100%" alt="banner"/>
 
 ![Platform](https://img.shields.io/badge/Platform-Ping%20My%20Network-0A66C2?style=for-the-badge)
 ![HSRP](https://img.shields.io/badge/HSRP-Cisco%20Proprietary-2EA44F?style=for-the-badge)
@@ -108,7 +104,7 @@
 
 ![Section](https://img.shields.io/badge/HSRP%20%C2%B7%20Active%20and%20Standby%20%C2%B7%20Virtual%20MAC-2EA44F?style=for-the-badge)
 
-**What it is.** HSRP is Cisco's first hop redundancy protocol. The two gateways agree on one virtual IP and one virtual MAC. One router is **Active** and answers for the virtual IP. The other is **Standby** and waits. GW-R1 gets priority 110 and GW-R2 keeps the default 100, so GW-R1 is preferred. Both use `preempt`, so GW-R1 takes the role back after a repair.
+**What it is.** HSRP is Cisco's first hop redundancy protocol. The two gateways agree on one virtual IP and one virtual MAC. One router is **Active** and answers for the virtual IP. The other is **Standby** and waits. GW-R1 gets priority 110 and GW-R2 keeps the default 100, so GW-R1 is preferred. Both use `preempt`. On GW-R1 it lets the router take the role back after a repair. On GW-R2 it lets the router take the role from a live GW-R1 when tracking lowers GW-R1's priority (section 05).
 
 ```text
 ! GW-R1                               ! GW-R2
@@ -350,7 +346,7 @@ VRRP recovered about twice as fast. This matches the timers. HSRP waits for a 10
 
 - **Why two uplinks and an Internet-Sim router.** A first hop protocol only matters if traffic can leave the LAN. Two uplinks let the tests show real traffic crossing whichever gateway is Active.
 - **Why NAT on both gateways.** PAT keeps replies coming back to the gateway that sent the request, so Internet-Sim needs no knowledge of the LAN and failover does not depend on its routes.
-- **Why priority 110 and 100 with preempt.** GW-R1 is the preferred gateway and takes the role back after a repair.
+- **Why priority 110 and 100 with preempt on both routers.** GW-R1 is the preferred gateway, and its preempt makes it take the role back after a repair. GW-R2 needs preempt as well, because with tracking GW-R1 is still alive when its priority drops to 90, and a standby router only takes the role from a live Active router if it can preempt.
 - **Why `decrement 20`.** 110 minus 20 is 90, which is below GW-R2's 100, so tracking always hands the role over.
 - **Why the old protocol is removed from both routers first.** Two protocols on one virtual IP create a duplicate address, as Figures 16 and 17 show.
 - **Why `ping -w 1000` for timing.** Each lost packet then counts as about one second, so the lost count is close to the outage time.
@@ -378,7 +374,7 @@ enterprise-gateway-redundancy-hsrp-vrrp-nat/
 ├── README.md
 ├── configs/
 │   ├── core-switch.txt
-│   ├── gw-r2.txt
+│   ├── gw-r1.txt
 │   ├── gw-r2.txt
 │   ├── internet-sim.txt
 │   └── pcs.md
