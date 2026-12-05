@@ -1,0 +1,42 @@
+! ============================================================
+! Internet-Sim - stands in for the internet
+! Platform: Ping My Network
+! Commands exactly as typed, grouped by stage
+! ============================================================
+
+! ---------- STAGE 1: base network and first return routes ----------
+enable
+configure terminal
+hostname Internet-Sim
+interface GigabitEthernet0/0
+ description To GW-R1 G0/1
+ ip address 203.0.113.2 255.255.255.252
+ no shutdown
+interface GigabitEthernet0/1
+ description To GW-R2 G0/1
+ ip address 203.0.113.6 255.255.255.252
+ no shutdown
+interface Loopback0
+ description Simulated internet target
+ ip address 8.8.8.8 255.255.255.255
+exit
+ip route 192.168.1.0 255.255.255.0 203.0.113.1
+ip route 192.168.1.0 255.255.255.0 203.0.113.5 10
+end
+write memory
+
+! ---------- STAGE 2: routes removed after NAT was added on the gateways ----------
+! The main route stayed active while GW-R1's LAN link was down, so replies
+! went to GW-R1 and were lost. With NAT on both gateways these routes are
+! not needed.
+configure terminal
+no ip route 192.168.1.0 255.255.255.0 203.0.113.1
+no ip route 192.168.1.0 255.255.255.0 203.0.113.5 10
+end
+write memory
+
+! ---------- VERIFICATION ----------
+! show running-config | include ip route
+! show ip interface brief | exclude unassigned
+! show ip route
+! Final state: connected networks only, no route to 192.168.1.0/24

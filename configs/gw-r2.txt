@@ -1,0 +1,85 @@
+! ============================================================
+! GW-R2 - secondary gateway
+! HSRP default priority 100 first, then VRRP default priority 100
+! Platform: Ping My Network
+! Commands exactly as typed, grouped by stage
+! ============================================================
+
+! ---------- STAGE 1: base network ----------
+enable
+configure terminal
+hostname GW-R2
+interface GigabitEthernet0/0
+ description LAN to Core-Switch Gi0/2
+ ip address 192.168.1.3 255.255.255.0
+ no shutdown
+interface GigabitEthernet0/1
+ description Uplink to Internet-Sim G0/1
+ ip address 203.0.113.5 255.255.255.252
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 203.0.113.6
+end
+write memory
+
+! ---------- STAGE 2: HSRP (priority stays at the default 100) ----------
+configure terminal
+interface GigabitEthernet0/0
+ standby 1 ip 192.168.1.1
+ standby 1 preempt
+end
+write memory
+
+! ---------- STAGE 3: uplink tracking (HSRP) ----------
+configure terminal
+track 1 interface GigabitEthernet0/1 line-protocol
+interface GigabitEthernet0/0
+ standby 1 track 1 decrement 20
+end
+write memory
+
+! ---------- STAGE 4: NAT overload (fix for the return path problem) ----------
+configure terminal
+ip access-list standard NAT-LAN
+ permit 192.168.1.0 0.0.0.255
+interface GigabitEthernet0/0
+ ip nat inside
+interface GigabitEthernet0/1
+ ip nat outside
+exit
+ip nat inside source list NAT-LAN interface GigabitEthernet0/1 overload
+end
+write memory
+
+! ---------- STAGE 5A: deliberate mistake ----------
+! GW-R2 was left on HSRP while GW-R1 moved to VRRP. No commands on GW-R2.
+
+! ---------- STAGE 5B: clean migration ----------
+configure terminal
+interface GigabitEthernet0/0
+ no standby 1
+end
+clear logging
+
+configure terminal
+interface GigabitEthernet0/0
+ vrrp 1 ip 192.168.1.1
+ vrrp 1 track 1 decrement 20
+end
+write memory
+
+! ---------- FINAL STATE of GigabitEthernet0/0 ----------
+! interface GigabitEthernet0/0
+!  description LAN to Core-Switch Gi0/2
+!  ip address 192.168.1.3 255.255.255.0
+!  vrrp 1 ip 192.168.1.1
+!  vrrp 1 track 1 decrement 20
+!  ip nat inside
+! (no priority line: the default priority is 100)
+
+! ---------- VERIFICATION ----------
+! show standby brief
+! show vrrp brief
+! show logging | include DUPADDR
+! show ip nat translations | include icmp
+! show running-config interface GigabitEthernet0/0

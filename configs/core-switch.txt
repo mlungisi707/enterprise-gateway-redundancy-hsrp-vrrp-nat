@@ -1,0 +1,30 @@
+! ============================================================
+! Core-Switch - plain Layer 2 switch, all ports in the default VLAN
+! Platform: Ping My Network
+! ============================================================
+
+! ---------- STAGE 1: base network ----------
+enable
+configure terminal
+hostname Core-Switch
+end
+write memory
+
+! Ports used:
+!   Gi0/1 to GW-R1 G0/0
+!   Gi0/2 to GW-R2 G0/0
+!   Fa0/1 to PC-A, Fa0/2 to PC-B, Fa0/3 to PC-C
+
+! ---------- HARD FAILURE TESTS ----------
+! The link to GW-R1 was cut from the switch side so the router gets no
+! chance to announce that it is leaving.
+configure terminal
+interface GigabitEthernet0/1
+ shutdown
+end
+
+! Restore:
+configure terminal
+interface GigabitEthernet0/1
+ no shutdown
+end

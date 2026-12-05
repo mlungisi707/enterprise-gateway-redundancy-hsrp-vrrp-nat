@@ -1,0 +1,104 @@
+! ============================================================
+! GW-R1 - primary gateway
+! HSRP priority 110 first, then VRRP priority 110
+! Platform: Ping My Network
+! Commands exactly as typed, grouped by stage
+! ============================================================
+
+! ---------- STAGE 1: base network ----------
+enable
+configure terminal
+hostname GW-R1
+interface GigabitEthernet0/0
+ description LAN to Core-Switch Gi0/1
+ ip address 192.168.1.2 255.255.255.0
+ no shutdown
+interface GigabitEthernet0/1
+ description Uplink to Internet-Sim G0/0
+ ip address 203.0.113.1 255.255.255.252
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 203.0.113.2
+end
+write memory
+
+! ---------- STAGE 2: HSRP ----------
+configure terminal
+interface GigabitEthernet0/0
+ standby 1 ip 192.168.1.1
+ standby 1 priority 110
+ standby 1 preempt
+end
+write memory
+
+! ---------- STAGE 3: uplink tracking (HSRP) ----------
+configure terminal
+track 1 interface GigabitEthernet0/1 line-protocol
+interface GigabitEthernet0/0
+ standby 1 track 1 decrement 20
+end
+write memory
+
+! ---------- STAGE 4: NAT overload (fix for the return path problem) ----------
+configure terminal
+ip access-list standard NAT-LAN
+ permit 192.168.1.0 0.0.0.255
+interface GigabitEthernet0/0
+ ip nat inside
+interface GigabitEthernet0/1
+ ip nat outside
+exit
+ip nat inside source list NAT-LAN interface GigabitEthernet0/1 overload
+end
+write memory
+
+! ---------- STAGE 5A: deliberate mistake (wrong order, not saved) ----------
+! VRRP added here while GW-R2 still ran HSRP
+configure terminal
+interface GigabitEthernet0/0
+ no standby 1
+ vrrp 1 ip 192.168.1.1
+ vrrp 1 priority 110
+end
+
+! ---------- STAGE 5B: clean migration ----------
+! NOTE: "no vrrp 1" alone was rejected with "% Incomplete command".
+! The working form is "no vrrp 1 ip 192.168.1.1". It leaves
+! "vrrp 1 priority 110" in place.
+configure terminal
+interface GigabitEthernet0/0
+ no vrrp 1 ip 192.168.1.1
+end
+clear logging
+
+configure terminal
+interface GigabitEthernet0/0
+ vrrp 1 ip 192.168.1.1
+ vrrp 1 priority 110
+ vrrp 1 track 1 decrement 20
+end
+write memory
+
+! ---------- FINAL STATE of GigabitEthernet0/0 ----------
+! interface GigabitEthernet0/0
+!  description LAN to Core-Switch Gi0/1
+!  ip address 192.168.1.2 255.255.255.0
+!  vrrp 1 ip 192.168.1.1
+!  vrrp 1 priority 110
+!  vrrp 1 track 1 decrement 20
+!  ip nat inside
+
+! ---------- FAILURE TESTS (typed during testing) ----------
+! LAN link fails (polite shutdown):
+!   interface GigabitEthernet0/0 ; shutdown       (restore with: no shutdown)
+! Uplink fails (tracking test):
+!   interface GigabitEthernet0/1 ; shutdown       (restore with: no shutdown)
+
+! ---------- VERIFICATION ----------
+! show standby brief
+! show standby | include Hello time|Preemption
+! show vrrp brief
+! show logging | include DUPADDR
+! show logging | include HSRP
+! show ip nat translations | include icmp
+! show running-config interface GigabitEthernet0/0
