@@ -13,35 +13,7 @@
 
 </div>
 
----
 
-## 📑 Contents
-
-1. [Network design](#-01--network-design)
-2. [Foundation](#-02--foundation)
-3. [HSRP](#-03--hsrp)
-4. [The return path problem and the NAT fix](#-04--the-return-path-problem-and-the-nat-fix)
-5. [HSRP failure tests](#-05--hsrp-failure-tests)
-6. [VRRP migration](#-06--vrrp-migration)
-7. [VRRP failure tests and comparison](#-07--vrrp-failure-tests-and-comparison)
-8. [Troubleshooting matrix](#-08--troubleshooting-matrix)
-9. [Design decisions and notes](#-09--design-decisions-and-notes)
-10. [Repository structure](#-repository-structure)
-
----
-
-## 🎯 At a glance
-
-| Skill | What was built | Proof |
-|---|---|---|
-| First hop redundancy design | Two gateways share virtual IP `192.168.1.1` for three PCs, with two uplinks to a simulated internet | Figures 01 to 03 |
-| HSRP | Active and standby election, priority 110 and 100, preempt, virtual MAC seen from a PC | Figures 04 to 06 |
-| NAT overload | A return path problem was found and fixed with PAT on both gateways | Figures 07 to 10 |
-| Failure testing | LAN link, uplink and hard failure tests, timed with ping | Figures 11 to 15, 21 to 24 |
-| VRRP migration | A duplicate virtual IP was created on purpose, then a clean migration | Figures 16 to 20 |
-| Protocol comparison | Measured failover: HSRP lost 7 packets, VRRP lost 3 | Figures 15 and 23 |
-
----
 
 ## 🧭 01 · Network design
 
