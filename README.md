@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f2027,50:203a43,100:2c5364&height=230&section=header&text=HSRP%20and%20VRRP&fontSize=46&fontColor=ffffff&fontAlignY=38&desc=Gateway%20Redundancy%20%C2%B7%20Interface%20Tracking%20%C2%B7%20NAT%20Overload%20%C2%B7%20Failover%20Tests&descSize=20&descAlignY=60" width="100%" alt="banner"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:DC2626,50:7F1D1D,100:1F2937&height=230&section=header&text=HSRP%20and%20VRRP&fontSize=46&fontColor=ffffff&fontAlignY=38&desc=Gateway%20Redundancy%20%C2%B7%20Interface%20Tracking%20%C2%B7%20NAT%20Overload%20%C2%B7%20Failover%20Tests&descSize=20&descAlignY=60" width="100%" alt="banner"/>
 
-![Platform](https://img.shields.io/badge/Platform-Ping%20My%20Network-0A66C2?style=for-the-badge)
-![HSRP](https://img.shields.io/badge/HSRP-Cisco%20Proprietary-2EA44F?style=for-the-badge)
-![VRRP](https://img.shields.io/badge/VRRP-IETF%20Standard-8957E5?style=for-the-badge)
-![Tracking](https://img.shields.io/badge/Tracking-Uplink%20Failover-D73A49?style=for-the-badge)
-![NAT](https://img.shields.io/badge/NAT-PAT%20Overload-F08C00?style=for-the-badge)
-![Evidence](https://img.shields.io/badge/Evidence-24%20Screenshots-1F6FEB?style=for-the-badge)
+![Platform](https://img.shields.io/badge/Platform-Ping%20My%20Network-DC2626?style=for-the-badge)
+![HSRP](https://img.shields.io/badge/HSRP-Cisco%20Proprietary-F59E0B?style=for-the-badge)
+![VRRP](https://img.shields.io/badge/VRRP-IETF%20Standard-64748B?style=for-the-badge)
+![Tracking](https://img.shields.io/badge/Tracking-Uplink%20Failover-B91C1C?style=for-the-badge)
+![NAT](https://img.shields.io/badge/NAT-PAT%20Overload-EA580C?style=for-the-badge)
+![Evidence](https://img.shields.io/badge/Evidence-24%20Screenshots-475569?style=for-the-badge)
 
 **Two gateway routers share one virtual IP so three PCs keep working when a router or an uplink fails. HSRP and VRRP are built, broken and measured side by side, and every claim below is backed by a screenshot.**
 
@@ -17,7 +17,7 @@
 
 ## 🧭 01 · Network design
 
-![Section](https://img.shields.io/badge/One%20Virtual%20IP%20%C2%B7%20Two%20Gateways%20%C2%B7%20Three%20PCs-0A66C2?style=for-the-badge)
+![Section](https://img.shields.io/badge/One%20Virtual%20IP%20%C2%B7%20Two%20Gateways%20%C2%B7%20Three%20PCs-DC2626?style=for-the-badge)
 
 **What it is.** A small enterprise LAN with two gateway routers, **GW-R1** and **GW-R2**, connected to one Layer 2 switch, **Core-Switch**. Three PCs use the virtual IP `192.168.1.1` as their default gateway. Each gateway has its own uplink to **Internet-Sim**, a router that stands in for the internet and owns the test address `8.8.8.8`.
 
@@ -56,7 +56,7 @@
 
 ## 🧱 02 · Foundation
 
-![Section](https://img.shields.io/badge/Static%20Addressing%20%C2%B7%20Dual%20Uplinks%20%C2%B7%20Base%20Tests-0E8A6D?style=for-the-badge)
+![Section](https://img.shields.io/badge/Static%20Addressing%20%C2%B7%20Dual%20Uplinks%20%C2%B7%20Base%20Tests-475569?style=for-the-badge)
 
 **What it is.** Before any redundancy protocol, the base network was built and tested: addresses on every interface, a default route on each gateway, and static addresses on the PCs.
 
@@ -74,7 +74,7 @@
 
 ## 📬 03 · HSRP
 
-![Section](https://img.shields.io/badge/HSRP%20%C2%B7%20Active%20and%20Standby%20%C2%B7%20Virtual%20MAC-2EA44F?style=for-the-badge)
+![Section](https://img.shields.io/badge/HSRP%20%C2%B7%20Active%20and%20Standby%20%C2%B7%20Virtual%20MAC-F59E0B?style=for-the-badge)
 
 **What it is.** HSRP is Cisco's first hop redundancy protocol. The two gateways agree on one virtual IP and one virtual MAC. One router is **Active** and answers for the virtual IP. The other is **Standby** and waits. GW-R1 gets priority 110 and GW-R2 keeps the default 100, so GW-R1 is preferred. Both use `preempt`. On GW-R1 it lets the router take the role back after a repair. On GW-R2 it lets the router take the role from a live GW-R1 when tracking lowers GW-R1's priority (section 05).
 
@@ -107,7 +107,7 @@ interface GigabitEthernet0/0          interface GigabitEthernet0/0
 
 ## 🔎 04 · The return path problem and the NAT fix
 
-![Section](https://img.shields.io/badge/Return%20Path%20%C2%B7%20NAT%20Overload%20%C2%B7%20Root%20Cause-8957E5?style=for-the-badge)
+![Section](https://img.shields.io/badge/Return%20Path%20%C2%B7%20NAT%20Overload%20%C2%B7%20Root%20Cause-9F1239?style=for-the-badge)
 
 **What it is.** The first failure test exposed a problem that HSRP cannot fix on its own. After GW-R1's LAN link failed, GW-R2 became Active, but pings to `8.8.8.8` kept timing out.
 
@@ -116,7 +116,7 @@ interface GigabitEthernet0/0          interface GigabitEthernet0/0
 Internet-Sim had static return routes for the LAN: the main one through GW-R1 and a backup through GW-R2. The backup never activated, because GW-R1's uplink was still up. Replies went to GW-R1, which could no longer deliver them.
 
 <p align="center">
-  <img src="images/07- return-route-cause.png" alt="Internet-Sim static routes" width="95%">
+  <img src="images/07-return-route-cause.png" alt="Internet-Sim static routes" width="95%">
 </p>
 <p align="center"><em>Figure 07 · Internet-Sim has two static routes for <code>192.168.1.0/24</code>: the main one via <code>203.0.113.1</code> (GW-R1) and a backup via <code>203.0.113.5</code> with the higher number 10. All three interfaces are up.</em></p>
 
@@ -155,7 +155,7 @@ ip nat inside source list NAT-LAN interface GigabitEthernet0/1 overload
 
 ## 💥 05 · HSRP failure tests
 
-![Section](https://img.shields.io/badge/Preempt%20%C2%B7%20Interface%20Tracking%20%C2%B7%20Hard%20Failure-D73A49?style=for-the-badge)
+![Section](https://img.shields.io/badge/Preempt%20%C2%B7%20Interface%20Tracking%20%C2%B7%20Hard%20Failure-B91C1C?style=for-the-badge)
 
 **What it is.** Three tests, each with a continuous ping from PC-A to `8.8.8.8`. Interface tracking was added on both gateways: if the uplink goes down, the router lowers its priority by 20 (110 becomes 90), so the other gateway takes over.
 
@@ -202,7 +202,7 @@ A shutdown on the router's own interface is a polite failure, because the router
 
 ## 🔁 06 · VRRP migration
 
-![Section](https://img.shields.io/badge/VRRP%20%C2%B7%20Duplicate%20VIP%20%C2%B7%20Clean%20Migration-F08C00?style=for-the-badge)
+![Section](https://img.shields.io/badge/VRRP%20%C2%B7%20Duplicate%20VIP%20%C2%B7%20Clean%20Migration-EA580C?style=for-the-badge)
 
 **What it is.** VRRP is the open IETF standard that does the same job as HSRP, so it works across vendors. The roles are called **Master** and **Backup**. The migration was done twice: first the wrong way on purpose, then the right way.
 
@@ -243,7 +243,7 @@ interface GigabitEthernet0/0           interface GigabitEthernet0/0
 <p align="center"><em>Figure 18 · GW-R1 is <code>Master</code> with priority 110 and preempt (<code>Y</code>). The duplicate address check prints nothing.</em></p>
 
 <p align="center">
-  <img src="images/19-vrrp-clean-gw-r2-master.png" alt="GW-R2 VRRP backup after clean migration" width="95%">
+  <img src="images/19-vrrp-clean-gw-r2-backup.png" alt="GW-R2 VRRP backup after clean migration" width="95%">
 </p>
 <p align="center"><em>Figure 19 · GW-R2 is <code>Backup</code> with priority 100 and sees <code>192.168.1.2</code> as Master. Its duplicate address check, run twice, also prints nothing.</em></p>
 
@@ -258,7 +258,7 @@ interface GigabitEthernet0/0           interface GigabitEthernet0/0
 
 ## 📈 07 · VRRP failure tests and comparison
 
-![Section](https://img.shields.io/badge/Failover%20Timing%20%C2%B7%20Tracking%20%C2%B7%20Comparison-1F6FEB?style=for-the-badge)
+![Section](https://img.shields.io/badge/Failover%20Timing%20%C2%B7%20Tracking%20%C2%B7%20Comparison-64748B?style=for-the-badge)
 
 **What it is.** The same uplink and hard failure tests were repeated on VRRP, with the same continuous ping.
 
@@ -297,7 +297,7 @@ VRRP recovered about twice as fast. This matches the timers. HSRP waits for a 10
 
 ## 🧰 08 · Troubleshooting matrix
 
-![Section](https://img.shields.io/badge/Symptoms%20%C2%B7%20Causes%20%C2%B7%20Evidence-57606A?style=for-the-badge)
+![Section](https://img.shields.io/badge/Symptoms%20%C2%B7%20Causes%20%C2%B7%20Evidence-334155?style=for-the-badge)
 
 | Symptom | Likely cause | How it was tested | Result | Evidence |
 |---|---|---|---|---|
@@ -312,7 +312,7 @@ VRRP recovered about twice as fast. This matches the timers. HSRP waits for a 10
 
 ## 📝 09 · Design decisions and notes
 
-![Section](https://img.shields.io/badge/Design%20Decisions%20%C2%B7%20Simulator%20Notes%20%C2%B7%20Improvements-0969DA?style=for-the-badge)
+![Section](https://img.shields.io/badge/Design%20Decisions%20%C2%B7%20Simulator%20Notes%20%C2%B7%20Improvements-DC2626?style=for-the-badge)
 
 **Design decisions**
 
@@ -350,39 +350,13 @@ enterprise-gateway-redundancy-hsrp-vrrp-nat/
 │   ├── gw-r2.txt
 │   ├── internet-sim.txt
 │   └── pcs.md
-└── images/
-    ├── 01-topology.png
-    ├── 02-base-network-gw-r1.png
-    ├── 03-pc-addressing.png
-    ├── 04-hsrp-gw-r1-active.png
-    ├── 05-hsrp-gw-r2-standby.png
-    ├── 06-hsrp-pc-virtual-mac.png
-    ├── 07-return-route-cause.png
-    ├── 08-packet-loss-before-nat.png
-    ├── 09-nat-translation-gw-r1.png
-    ├── 10-internet-sim-no-static-routes.png
-    ├── 11-hsrp-lan-failover.png
-    ├── 12-hsrp-tracking-priority-90.png
-    ├── 13-hsrp-tracking-no-loss.png
-    ├── 14-hsrp-hard-failure-nat-gw-r2.png
-    ├── 15-hsrp-hard-failure-7-lost.png
-    ├── 16-vrrp-mistake-gw-r1-master.png
-    ├── 17-vrrp-mistake-gw-r2-dupaddr.png
-    ├── 18-vrrp-clean-gw-r1-master.png
-    ├── 19-vrrp-clean-gw-r2-backup.png
-    ├── 20-vrrp-pc-virtual-mac.png
-    ├── 21-vrrp-tracking-priority-90.png
-    ├── 22-vrrp-tracking-no-loss.png
-    ├── 23-vrrp-hard-failure-3-lost.png
-    └── 24-no-gateway-answering.png
+└── images/ 24 numbered evidence pictures
 ```
 
 ---
 
 <div align="center">
 
-Built and documented by [@mlungisi707](https://github.com/mlungisi707)
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:2c5364,50:203a43,100:0f2027&height=120&section=footer" width="100%" alt="footer banner"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:1F2937,50:7F1D1D,100:DC2626&height=180&section=footer&text=Built%20and%20tested%20by%20Mlungisi&fontSize=28&fontColor=ffffff&fontAlignY=58&desc=Network%20Engineer%20%7C%20Johannesburg%2C%20South%20Africa%20%7C%20HSRP%20and%20VRRP%20Gateway%20Redundancy%20Lab&descSize=14&descAlignY=78" width="100%" alt="footer banner"/>
 
 </div>
